@@ -1,0 +1,13 @@
+group,indie_group,games,with_positive_playtime,with_relative_rank,threshold,meets_threshold,below_threshold,insufficient_data
+Eligible training,All,13590,4767,4767,0.5,2352,2415,8823
+Eligible training,All,13590,4767,4767,0.75,1144,3623,8823
+Eligible training,Indie tag,9202,3052,3052,0.5,1408,1644,6150
+Eligible training,Indie tag,9202,3052,3052,0.75,563,2489,6150
+Eligible training,No Indie tag,4388,1715,1715,0.5,944,771,2673
+Eligible training,No Indie tag,4388,1715,1715,0.75,581,1134,2673
+High reception,All,1347,443,443,0.5,258,185,904
+High reception,All,1347,443,443,0.75,158,285,904
+High reception,Indie tag,955,304,304,0.5,162,142,651
+High reception,Indie tag,955,304,304,0.75,83,221,651
+High reception,No Indie tag,392,139,139,0.5,96,43,253
+High reception,No Indie tag,392,139,139,0.75,75,64,253

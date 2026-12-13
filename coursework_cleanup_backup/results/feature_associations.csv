@@ -1,0 +1,17 @@
+feature,outcome,n,spearman_rho
+Years since release,log(1 + total reviews),53199,0.18371367110225517
+Years since release,Positive review share,20162,-0.21873288124643722
+Current listed price,log(1 + total reviews),53199,0.1973500831737067
+Current listed price,Positive review share,20162,0.08524334412304123
+Supported language count,log(1 + total reviews),53131,0.28990895486673796
+Supported language count,Positive review share,20147,0.034304131797531855
+Supported platform count,log(1 + total reviews),53199,0.10342593297852186
+Supported platform count,Positive review share,20162,0.1189423844370491
+Achievement count,log(1 + total reviews),53199,0.2795136472063172
+Achievement count,Positive review share,20162,0.08180144452396342
+DLC count,log(1 + total reviews),53199,0.3249340969340742
+DLC count,Positive review share,20162,0.08653700543818757
+Median lifetime playtime,log(1 + total reviews),7765,0.35241772287021594
+Median lifetime playtime,Positive review share,6976,0.11133707524622377
+Estimated owners midpoint,log(1 + total reviews),53199,0.5125915703060412
+Estimated owners midpoint,Positive review share,20162,-0.017734336213086278

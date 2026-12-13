@@ -1,0 +1,24 @@
+{
+  "source": "data/raw/games_march2025_cleaned.csv",
+  "output": "data/processed/games_analysis_ready.csv",
+  "integration": "No join. The 2025 snapshot is the main dataset; the 2024 snapshot is reserved for a separate robustness check.",
+  "rules": {
+    "id": "One row per AppID; exclude missing or duplicate IDs.",
+    "date": "Set malformed dates or dates after 2025-03-31 to missing.",
+    "numeric": "Set negative, non-finite, and invalid count values to missing. In particular, -1 is a missing sentinel.",
+    "lists": "Parse genres and language lists; empty or malformed lists become missing.",
+    "votes": "Keep positive and negative counts for reception; keep num_reviews_total separately for attention.",
+    "zero_values": "Preserve zero price, votes, and playtime; their interpretation depends on the field."
+  },
+  "counts": {
+    "source_rows": 89618,
+    "reported_total_differs_from_votes": 46982,
+    "output_rows": 89618,
+    "zero_median_playtime_retained": 81608,
+    "zero_positive_negative_total": 17055,
+    "missing_or_invalid_genres": 212,
+    "missing_or_invalid_supported_languages": 182,
+    "invalid_pct_pos_total": 36419,
+    "invalid_num_reviews_total": 36419
+  }
+}

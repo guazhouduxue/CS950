@@ -1,0 +1,12 @@
+# Python environments, installed packages and caches
+.venv/
+venv/
+site-packages/
+__pycache__/
+*.py[cod]
+.matplotlib/
+.pytest_cache/
+
+# Source snapshots and the regenerated analysis dataset
+/data/raw/**/*.csv
+/data/processed/*.csv

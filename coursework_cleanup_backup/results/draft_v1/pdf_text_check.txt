@@ -1,0 +1,149 @@
+Steam player reception and game attributes
+CS950 Coursework 1 | Working draft for review
+
+
+1. Question and data
+Which Steam game attributes are associated with more favourable player reception after accounting for
+release year and genre? We examine listed price, operating-system support and language support. Player
+voting provides a behavioural measure of reception. We also assess whether these attributes identify
+games in the highest reception decile.
+
+The March 2025 Steam Games Dataset snapshot combines Steam store, API and SteamSpy information
+[1]. Its cleaned file contains 89,618 distinct AppIDs. Of these, 72,563 have at least one positive or negative
+vote and 20,162 have at least 100 votes. The primary analysis uses the latter group. Reception is
+positive/(positive + negative), with one observation per game.
+
+Selection is substantial. Only 22.5% of games meet the 100-vote rule. The eligible share is 22.6% for 2020
+releases but 11.7% for 2024 releases. Results consequently concern games with an established reviewing
+audience. Players self-select into reviewing, and Steam coverage differs from the wider games market.
+
+
+2. Preparation
+We checked IDs, dates, counts, booleans and list-valued attributes. There were no duplicated AppIDs or
+malformed release dates. The -1 sentinel in the reported total-review count and percentage affects 36,419
+rows and is set to missing. Positive and negative vote counts are retained as the reception denominator.
+The separately reported total-review count differs from their sum in 46,982 available records, so we keep
+their roles explicit.
+
+Empty genre lists (212 games) and language lists (182) are treated as missing. Zero price is preserved.
+Extreme but feasible game values are retained. Lifetime playtime has 81,608 zeros with ambiguous
+interpretation, so the primary design focuses on store attributes. AppID is the unit of analysis. Some
+entries have software-oriented genre labels, which limits interpretation of the snapshot as a pure game
+catalogue.
+The continuous-rate model uses complete cases for price, language support and platform support. Missing
+genre information has its own indicator. Release years enter as indicator variables and genres as
+overlapping binary indicators. Predictive preprocessing is fitted on training games. All preparation and
+analysis steps are reproduced by the accompanying Python scripts.
+3. Exploration and analysis design
+The median reception is 82.5%. The central half lies between 71.3% and 90.6%. Earlier exploration found
+an 81.1% median among one-OS games versus 85.2% among two-OS games. These descriptive
+contrasts motivate an adjusted analysis.
+
+
+
+
+Figure 1. Game-level reception and unadjusted OS-support distributions. Boxplot whiskers use the usual
+1.5-IQR rule. Outlier points are suppressed for readability.
+
+We fit ordinary least squares to the game-level reception fraction, with HC3 heteroskedasticity-robust 95%
+intervals. Predictors are support for at least two operating systems, zero-price status, log(1 + listed price),
+and language count in units of five. Release-year indicators and common genre indicators adjust for
+observed composition differences. Genres with at least 100 training games are included.
+
+The complete-case model includes 20,147 games, with R-squared 0.139. Each game has equal weight.
+The model approximates conditional mean differences on a bounded outcome, and its intervals are
+conditional on the selected sample. We interpret associations and check their sensitivity to the
+review-count threshold.
+
+Following Topic 13 [2], we also regress each focal predictor and reception on the remaining covariates,
+then correlate the residuals. This partial Pearson correlation measures the remaining linear association. It
+complements the coefficient estimates and the unadjusted Pearson correlations.
+
+The classification extension uses the existing fixed-seed split within release year, approximately 70/15/15.
+The training top-decile threshold is 134/141 (95.0355%), with ties retained. Training medians and scaling
+parameters are applied to the other sets. Four logistic-regression regularisation values are compared by
+validation average precision, and the decision threshold is selected by validation F1.
+4. Adjusted associations and sensitivity
+
+
+
+
+Figure 2. Adjusted game-level associations with HC3 95% confidence intervals. One unit of log price has a
+nonlinear interpretation on the original price scale. The zero-price indicator compares price zero with the
+fitted paid-game price relationship at its zero-price boundary.
+
+ Attribute              Difference (pp)   95% interval (pp)
+
+ Two or more OS         4.78              [4.37, 5.19]
+
+ Zero-price indicator   2.41              [1.19, 3.64]
+
+ One log-price unit     1.47              [1.20, 1.75]
+
+ Five languages         0.24              [0.15, 0.32]
+
+
+After accounting for listed attributes, genres and release year, multi-OS support is associated with a
+4.78-percentage-point difference in reception. Development resources, update quality and the choice to
+port a well-received game could contribute to this relationship. The snapshot cannot establish the direction
+of that relationship.
+
+Five additional languages correspond to 0.24 percentage points in the adjusted model. Language
+coverage may track audience expansion and studio resources. The association describes current store
+coverage and may reflect updates made after reception accumulated.
+
+Repeating the model at minimum vote counts of 50, 100, 200 and 500 gives multi-OS coefficients ranging
+from 3.90 to 5.15 percentage points. Detailed coefficients and intervals for every focal attribute are
+exported in sensitivity.csv. Threshold changes alter both rating precision and the set of games
+represented.
+
+The strongest interpretation is the size and persistence of adjusted associations. Nominally narrow
+intervals do not account for unmeasured confounding, changing store attributes or selective reviewing.
+Genres overlap and may be broad or user-facing descriptors.
+5. Top-decile classification and discussion
+ Held-out metric                  Value
+
+ Average precision                0.249
+
+ Prevalence / constant-score AP   0.101
+
+ ROC AUC                          0.722
+
+ Precision                        0.232
+
+ Recall                           0.434
+
+ F1                               0.302
+
+
+Selected regularisation C=10; classification threshold=0.159. Average precision assesses ranking under
+the approximately 10% positive-class prevalence. Precision and recall describe the trade-off at the
+validation-selected threshold. A classifier predicting the majority class would achieve roughly 90%
+accuracy, so accuracy alone provides little evidence of successful identification.
+
+The task identifies exceptional player approval among sufficiently reviewed games. It leaves audience size
+as a separate dimension. High approval can describe a small niche audience, while controversial games
+can attract many players. Interpreting the results as commercial success would require reliable revenue
+and cost evidence.
+
+The split evaluates other eligible games from the same snapshot. Earlier EDA inspected whole-sample
+distributions and group summaries, so the held-out result should be described as an internal exploratory
+evaluation. Series and shared developers may also create dependence between games across sets. A
+later independent snapshot or developer-group evaluation would test broader generalisation.
+
+Useful follow-up evidence includes pre-release store snapshots, publisher history and actual review text
+describing performance, mechanics or narrative. The present metadata supports measured associations
+with player reception. Those associations can guide targeted questions about platform support and
+localisation while leaving their causal effects open.
+
+
+References
+[1] Steam Games Dataset 2025. Kaggle dataset description and locally supplied March 2025 CSV.
+https://www.kaggle.com/dsv/11017460 (source provenance supplied with the coursework data).
+
+[2] Watson, G. (2026). CS950 Topic 10, Correlation and Covariance; Topic 13, Mutual Information and
+Partial Correlation. University of Warwick lecture slides.
+Reproducibility and AI use. Python scripts, coefficients, partial correlations, sensitivity results and figures
+accompany this draft. AI assistance was used for code and drafting. The student should verify all
+interpretations and submit the required AI declaration.
+
